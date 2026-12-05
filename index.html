@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CRIAFOCO — Isaías Eufrosino Rodrigues</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --brand-orange: #ff9400;
+    --brand-orange-glow: rgba(255, 148, 0, 0.52);
+    --brand-cyan: #00e5ff;
+    --brand-blue: #2563eb;
+    --bg-dark: #0b1426;
+    --glass-bg: rgba(10, 18, 36, 0.42);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --text-main: #ffffff;
+    --text-muted: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    user-select: none;
+  }
+
+  /* BACKGROUND CINEMATIC STAGE + LUMINOUS FALLBACK + ALTERNATING VIDEO LAYER */
+  #scene-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 25% 25%, #1d3b70 0%, #0e1d3b 55%, #091226 100%);
+  }
+
+  .bg-layer {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(1.22) contrast(1.04) saturate(1.14);
+    opacity: 0;
+    transform: scale(1.02) translate3d(0, 0, 0);
+    transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+
+  .bg-layer.active {
+    opacity: 1;
+    animation: kenBurns 18s ease-in-out infinite alternate;
+  }
+
+  #bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(1.16) contrast(1.04) saturate(1.12);
+    opacity: 0;
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #bg-video.active {
+    opacity: 1;
+  }
+
+  @keyframes kenBurns {
+    0%   { transform: scale(1.0) translate3d(-1.5%, -1%, 0); }
+    50%  { transform: scale(1.07) translate3d(1%, -1.5%, 0); }
+    100% { transform: scale(1.12) translate3d(1.8%, 1.2%, 0); }
+  }
+
+  /* Light atmospheric veil — lets every background and video shine brightly while keeping text crisp */
+  #vignette-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 84% 78% at 50% 48%, rgba(10, 18, 38, 0.14) 0%, rgba(8, 15, 32, 0.28) 72%, rgba(6, 11, 24, 0.46) 100%),
+      linear-gradient(180deg, rgba(6, 12, 26, 0.32) 0%, rgba(6, 12, 26, 0.04) 38%, rgba(6, 12, 26, 0.08) 72%, rgba(6, 12, 26, 0.42) 100%);
+    transition: background 0.85s ease;
+  }
+
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.90;
+  }
+
+  /* Decorative CriaFoco Optical Lupa Watermark */
+  #lupa-watermark {
+    position: fixed;
+    right: -6vw;
+    bottom: -8vh;
+    width: min(46vw, 480px);
+    height: min(46vw, 480px);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.12;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+  }
+
+  #lupa-watermark svg {
+    width: 100%;
+    height: 100%;
+    stroke: var(--brand-orange);
+    stroke-width: 1.6;
+    fill: none;
+  }
+
+  /* TOP BAR */
+  header.top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    gap: 12px;
+  }
+
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(10, 18, 36, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    padding: 8px 16px 8px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.2s;
+  }
+
+  .brand-pill:hover {
+    border-color: var(--brand-orange);
+    transform: translateY(-1px);
+  }
+
+  .brand-logo-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9400 0%, #ff6a00 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px var(--brand-orange-glow);
+    flex-shrink: 0;
+  }
+
+  .brand-logo-icon svg {
+    width: 17px;
+    height: 17px;
+    stroke: #090d16;
+    stroke-width: 2.7;
+    fill: none;
+  }
+
+  .brand-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
+
+  .brand-name span {
+    color: var(--brand-orange);
+  }
+
+  .brand-author {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border-left: 1px solid rgba(255,255,255,0.22);
+    padding-left: 10px;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: rgba(10, 18, 36, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 3px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .lang-btn:hover { color: #fff; }
+
+  .lang-btn.active {
+    background: var(--brand-orange);
+    color: #070a12;
+    box-shadow: 0 0 14px var(--brand-orange-glow);
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: rgba(10, 18, 36, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--brand-orange);
+    color: var(--brand-orange);
+  }
+
+  /* MAIN SLIDE VIEWPORT */
+  main#deck {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 84px 76px 76px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 84px 76px 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px) scale(0.97);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.65s;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Staggered entrance animations */
+  .slide .anim {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active .anim {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .slide.active .d1 { transition-delay: 0.08s; }
+  .slide.active .d2 { transition-delay: 0.20s; }
+  .slide.active .d3 { transition-delay: 0.34s; }
+  .slide.active .d4 { transition-delay: 0.48s; }
+  .slide.active .d5 { transition-delay: 0.62s; }
+
+  /* TYPOGRAPHY & BASE COMPONENTS */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffad33;
+    background: rgba(10, 18, 36, 0.55);
+    border: 1px solid rgba(255, 148, 0, 0.52);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(10px);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  h1.hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.4rem, 5.6vw, 4.9rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.88), 0 0 42px rgba(0, 0, 0, 0.6);
+    max-width: 1000px;
+  }
+
+  h1.hero-title .accent {
+    color: var(--brand-orange);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 32px rgba(255, 148, 0, 0.55);
+  }
+
+  h2.slide-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.9rem, 4vw, 3.35rem);
+    font-weight: 700;
+    line-height: 1.14;
+    max-width: 960px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.88), 0 0 36px rgba(0, 0, 0, 0.58);
+  }
+
+  .subtitle {
+    font-size: clamp(1.04rem, 1.8vw, 1.32rem);
+    color: #f1f5f9;
+    line-height: 1.62;
+    max-width: 780px;
+    margin-top: 16px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 28px rgba(0, 0, 0, 0.68);
+  }
+
+  /* =========================================================
+     VARIED LAYOUT ARCHETYPES (LUMINOUS TRANSLUCENT GLASS)
+     ========================================================= */
+
+  .editorial-quote-wrap {
+    max-width: 920px;
+    width: 100%;
+    padding: 20px 28px;
+    position: relative;
+  }
+
+  .editorial-line {
+    width: 84px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--brand-orange), var(--brand-cyan));
+    margin: 0 auto 24px;
+    box-shadow: 0 0 22px var(--brand-orange-glow);
+  }
+
+  .editorial-quote-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.6rem, 3.3vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
+    text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92), 0 0 44px rgba(0, 0, 0, 0.72);
+  }
+
+  .editorial-author {
+    margin-top: 22px;
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #ffad33;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 148, 0, 0.55);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  }
+
+  .glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    padding: clamp(26px, 3.8vw, 46px);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.18);
+    max-width: 940px;
+    width: 100%;
+  }
+
+  .quote-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3.4rem;
+    line-height: 0.7;
+    color: var(--brand-orange);
+    margin-bottom: 12px;
+  }
+
+  .quote-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.35rem, 2.7vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.32;
+    color: #ffffff;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+  }
+
+  .quote-author {
+    margin-top: 18px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffad33;
+  }
+
+  /* HERO LUPA BADGE */
+  .hero-lupa-wrap {
+    width: 88px;
+    height: 88px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255,148,0,0.30), rgba(10,18,36,0.45));
+    border: 1.5px solid rgba(255, 148, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 42px rgba(255, 148, 0, 0.42);
+    animation: pulseGlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 26px rgba(255, 148, 0, 0.35); transform: scale(1); }
+    50% { box-shadow: 0 0 52px rgba(255, 148, 0, 0.68); transform: scale(1.05); }
+  }
+
+  .hero-lupa-wrap svg {
+    width: 44px;
+    height: 44px;
+    stroke: var(--brand-orange);
+    stroke-width: 2.4;
+    fill: none;
+  }
+
+  /* TIMELINE WITH CONNECTING LINE (HISTORIANDO) */
+  .timeline-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 980px;
+    margin-top: 34px;
+  }
+
+  .timeline-connector {
+    position: absolute;
+    top: 50%;
+    left: 6%;
+    right: 6%;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,148,0,0.25), rgba(255,148,0,0.85), rgba(0,229,255,0.85), rgba(255,148,0,0.25));
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+
+  .timeline-track {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .age-node {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(10, 18, 36, 0.62);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(255, 148, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+
+  .age-node:hover {
+    border-color: var(--brand-orange);
+    background: rgba(255, 148, 0, 0.24);
+    transform: translateY(-7px) scale(1.08);
+    box-shadow: 0 16px 36px rgba(255, 148, 0, 0.4);
+  }
+
+  .age-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-orange);
+    line-height: 1;
+  }
+
+  .age-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #fff;
+    margin-top: 5px;
+  }
+
+  /* 5 STAGES STEPPER */
+  .stages-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(135px, 1fr));
+    gap: 14px;
+    width: 100%;
+    max-width: 1040px;
+    margin-top: 28px;
+  }
+
+  .stage-card {
+    background: rgba(10, 18, 36, 0.44);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 22px 14px;
+    cursor: pointer;
+    transition: all 0.28s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stage-card:hover {
+    border-color: var(--brand-orange);
+    transform: translateY(-6px);
+    background: rgba(255, 148, 0, 0.20);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+  }
+
+  .stage-step {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--brand-orange);
+    background: rgba(255, 148, 0, 0.18);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .stage-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* SINGLE PHASE SPOTLIGHT */
+  .phase-split-card {
+    background: rgba(10, 18, 36, 0.44);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-left: 5px solid var(--brand-orange);
+    border-radius: 24px;
+    padding: clamp(28px, 4vw, 48px);
+    max-width: 920px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    text-align: left;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.50);
+  }
+
+  .phase-num-giant {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(4.2rem, 8vw, 6.8rem);
+    font-weight: 800;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--brand-orange);
+    text-shadow: 0 0 36px rgba(255, 148, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .phase-step-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .step-dot {
+    height: 5px;
+    width: 28px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .step-dot.active {
+    width: 48px;
+    background: var(--brand-orange);
+    box-shadow: 0 0 12px var(--brand-orange-glow);
+  }
+
+  .tag-pill {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.18);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    color: #a5f3fc;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* CUBO DE ESTÍMULOS */
+  .cube-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 980px;
+    margin-top: 28px;
+  }
+
+  .cube-face {
+    background: rgba(10, 18, 36, 0.44);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-top: 3px solid var(--brand-orange);
+    border-radius: 22px;
+    padding: 28px 22px;
+    text-align: left;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .cube-face:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-cyan);
+  }
+
+  .cube-axis-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-cyan);
+    margin-bottom: 8px;
+  }
+
+  .cube-face h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.28rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .cube-face p {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #f1f5f9;
+  }
+
+  /* SCRIPT OVERVIEW (6 LETTERS) */
+  .script-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 1040px;
+    margin-top: 30px;
+  }
+
+  .script-tile {
+    background: rgba(10, 18, 36, 0.46);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    padding: 26px 12px;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .script-tile:hover {
+    transform: translateY(-8px) scale(1.03);
+    border-color: var(--brand-orange);
+    background: rgba(255, 148, 0, 0.22);
+    box-shadow: 0 18px 36px rgba(255, 148, 0, 0.32);
+  }
+
+  .script-letter {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .script-tile:hover .script-letter { color: var(--brand-orange); }
+
+  .script-word {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* SINGLE SCRIPT LETTER SPOTLIGHT */
+  .script-stage-wrap {
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .script-mini-switcher {
+    display: flex;
+    gap: 8px;
+    background: rgba(10, 18, 36, 0.48);
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+  }
+
+  .mini-letter-pill {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mini-letter-pill:hover { color: #fff; background: rgba(255,255,255,0.12); }
+  .mini-letter-pill.active {
+    background: var(--brand-orange);
+    color: #050811;
+    box-shadow: 0 0 16px var(--brand-orange-glow);
+  }
+
+  .script-focus-card {
+    background: rgba(10, 18, 36, 0.46);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 148, 0, 0.42);
+    border-radius: 28px;
+    padding: clamp(28px, 4vw, 46px);
+    width: 100%;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    text-align: left;
+  }
+
+  .script-big-badge {
+    width: 108px;
+    height: 108px;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3.8rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .back-script-btn {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .back-script-btn:hover {
+    background: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: #070a12;
+  }
+
+  /* PILARES DO FOCO */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 940px;
+    margin-top: 26px;
+  }
+
+  .pillar-box {
+    background: rgba(10, 18, 36, 0.44);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: all 0.25s ease;
+  }
+
+  .pillar-box:hover {
+    border-color: var(--brand-orange);
+    transform: translateY(-4px);
+  }
+
+  .pillar-num {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 148, 0, 0.22);
+    border: 1px solid rgba(255, 148, 0, 0.55);
+    color: var(--brand-orange);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pillar-box h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.18rem;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .pillar-box p {
+    font-size: 0.92rem;
+    color: #f1f5f9;
+    line-height: 1.5;
+  }
+
+  /* EQUATION: RAZÃO + EMOÇÃO = DECISÃO */
+  .equation-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 28px;
+  }
+
+  .eq-card {
+    background: rgba(10, 18, 36, 0.46);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 26px 32px;
+    min-width: 210px;
+  }
+
+  .eq-card.result {
+    border-color: var(--brand-orange);
+    background: linear-gradient(145deg, rgba(255,148,0,0.28), rgba(10,18,36,0.62));
+    box-shadow: 0 0 38px rgba(255, 148, 0, 0.38);
+  }
+
+  .eq-op {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--brand-orange);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  }
+
+  /* QR CODE CLOSING CARD */
+  .closing-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    background: rgba(10, 18, 36, 0.50);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 148, 0, 0.48);
+    border-radius: 28px;
+    padding: clamp(26px, 4vw, 44px);
+    max-width: 880px;
+    width: 100%;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+  }
+
+  .closing-info {
+    text-align: left;
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .qr-box {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-caption {
+    color: #0f172a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .linkedin-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    background: #0a66c2;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 20px;
+    border-radius: 999px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .linkedin-link-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(10, 102, 194, 0.48);
+  }
+
+  /* SIDE ARROWS & FOOTER */
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(10, 18, 36, 0.54);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .nav-arrow:hover {
+    border-color: var(--brand-orange);
+    color: var(--brand-orange);
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .nav-arrow.prev { left: 18px; }
+  .nav-arrow.next { right: 18px; }
+
+  footer.bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    padding: 14px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .slide-topic {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  .slide-counter {
+    background: rgba(10, 18, 36, 0.54);
+    border: 1px solid var(--glass-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--brand-orange);
+  }
+
+  .progress-rail {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 4%;
+    background: linear-gradient(90deg, var(--brand-orange), #fbbf24, var(--brand-cyan));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* SLIDE OVERVIEW MODAL */
+  #overview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(8, 14, 28, 0.88);
+    backdrop-filter: blur(20px);
+    display: none;
+    flex-direction: column;
+    padding: 28px;
+    overflow-y: auto;
+  }
+
+  #overview-modal.open { display: flex; }
+
+  .overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .ov-item {
+    background: rgba(15, 28, 54, 0.72);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ov-item:hover, .ov-item.current {
+    border-color: var(--brand-orange);
+    background: rgba(255, 148, 0, 0.20);
+  }
+
+  .ov-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--brand-orange);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ov-badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.16);
+    color: #67e8f9;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+  }
+
+  .ov-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #fff;
+    margin-top: 4px;
+  }
+
+  /* MOBILE RESPONSIVENESS */
+  @media (max-width: 860px) {
+    header.top-bar { padding: 12px 14px; }
+    .brand-author { display: none; }
+    main#deck { padding: 70px 18px 68px; }
+    .slide { inset: 70px 18px 68px; overflow-y: auto; justify-content: flex-start; padding-top: 12px; }
+    .nav-arrow { width: 36px; height: 36px; }
+    .nav-arrow.prev { left: 6px; }
+    .nav-arrow.next { right: 6px; }
+    .stages-grid { grid-template-columns: repeat(2, 1fr); }
+    .cube-grid { grid-template-columns: 1fr; }
+    .script-row { grid-template-columns: repeat(3, 1fr); }
+    .pillars-grid { grid-template-columns: 1fr; }
+    .phase-split-card, .script-focus-card { flex-direction: column; text-align: center; gap: 18px; }
+    .phase-step-dots { justify-content: center; }
+    .timeline-connector { display: none; }
+    .age-node { width: 76px; height: 76px; }
+    .age-num { font-size: 1.5rem; }
+    .closing-info { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- CINEMATIC PHOTO + KEN BURNS + ALTERNATING VIDEO STAGE -->
+  <div id="scene-stage">
+    <div id="bg-a" class="bg-layer active"></div>
+    <div id="bg-b" class="bg-layer"></div>
+    <video id="bg-video" autoplay loop muted playsinline preload="auto"></video>
+  </div>
+  <div id="vignette-overlay"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- ANCHOR LUPA WATERMARK -->
+  <div id="lupa-watermark" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7.5"></circle>
+      <line x1="21" y1="21" x2="16.4" y2="16.4"></line>
+    </svg>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="top-bar">
+    <div class="brand-pill" onclick="goToSlide(0)" title="Início">
+      <div class="brand-logo-icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+      </div>
+      <div class="brand-name">CRIA<span>FOCO</span></div>
+      <div class="brand-author">Isaías Eufrosino Rodrigues</div>
+    </div>
+
+    <div class="top-controls">
+      <div class="lang-switch" role="group" aria-label="Idioma">
+        <button class="lang-btn active" data-lang="pt" onclick="setLang('pt')">PT</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+      </div>
+      <button class="icon-btn" onclick="toggleOverview()" title="Mapa de Slides (G)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="toggleFullscreen()" title="Tela Cheia (F)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SLIDE ARROWS -->
+  <button class="nav-arrow prev" onclick="prevSlide()" aria-label="Anterior">&#10094;</button>
+  <button class="nav-arrow next" onclick="nextSlide()" aria-label="Próximo">&#10095;</button>
+
+  <!-- SLIDES CONTAINER -->
+  <main id="deck"></main>
+
+  <!-- BOTTOM PROGRESS BAR -->
+  <footer class="bottom-bar">
+    <div class="footer-meta">
+      <div class="slide-topic" id="footer-topic">01 • CRIAFOCO</div>
+      <div class="slide-counter" id="footer-counter">01 / 25</div>
+    </div>
+    <div class="progress-rail">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </footer>
+
+  <!-- OVERVIEW MODAL -->
+  <div id="overview-modal">
+    <div class="overview-header">
+      <h2 style="font-family:'Space Grotesk',sans-serif; color:#fff;">Mapa da Apresentação</h2>
+      <button class="icon-btn" onclick="toggleOverview()">&#10005;</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+<script>
+const LINKEDIN_URL = "https://www.linkedin.com/in/isaias-eufrosino-aa673457/";
+
+/*
+  ALTERNATING VIDEO SCHEDULE (1 SIM, 1 NÃO — SLIDES 1 ATÉ 23, SLIDE 25 NORMAL):
+  Slides ímpares de 1 a 23 buscam automaticamente 1.mp4, 3.mp4, 5.mp4, 7.mp4, 9.mp4,
+  11.mp4, 13.mp4, 15.mp4, 17.mp4, 19.mp4, 21.mp4 e 23.mp4 na mesma pasta do index.html.
+  Os slides pares (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24) e o slide 25 usam apenas
+  o fundo fotográfico animado (Ken Burns) + partículas.
+  Se algum .mp4 ainda não tiver sido enviado para a pasta, o slide exibe a imagem animada
+  normalmente sem erro.
+*/
+const VIDEO_SLIDES = new Set([1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]);
+
+function renderPhaseDots(activeIdx) {
+  return `<div class="phase-step-dots">
+    ${[0,1,2,3,4].map(i => `<div class="step-dot ${i === activeIdx ? 'active' : ''}" onclick="goToSlide(${6 + i})" title="Etapa 0${i+1}"></div>`).join('')}
+  </div>`;
+}
+
+function renderScriptPills(activeLetterIdx, L) {
+  const letters = ['S', 'C', 'R', 'I', 'P', 'T'];
+  return `<div class="script-mini-switcher anim d1">
+    ${letters.map((lt, idx) => `<button class="mini-letter-pill ${idx === activeLetterIdx ? 'active' : ''}" onclick="goToSlide(${13 + idx})">${lt}</button>`).join('')}
+  </div>`;
+}
+
+const SLIDES_DATA = [
+  {
+    id: 1,
+    fx: "network",
+    fallback: "radial-gradient(circle at 30% 30%, #2b4c7e 0%, #101d36 75%)",
+    bg: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "ABERTURA", en: "OPENING", es: "APERTURA" },
+    render: (L) => `
+      <div class="hero-lupa-wrap anim d1">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+      </div>
+      <div class="kicker anim d2">${L === 'pt' ? 'METODOLOGIA & MENTALIDADE' : L === 'en' ? 'METHODOLOGY & MINDSET' : 'METODOLOGÍA Y MENTALIDAD'}</div>
+      <h1 class="hero-title anim d3">CRIA<span class="accent">FOCO</span></h1>
+      <p class="subtitle anim d4" style="font-weight:600; color:#fff;">Isaías Eufrosino Rodrigues</p>
+      <p class="subtitle anim d5" style="margin-top:6px; font-size:0.95rem; color:#ffad33; letter-spacing:0.14em;">WWW.CRIAFOCO.COM.BR</p>
+    `
+  },
+  {
+    id: 2,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 70% 25%, #5b2178 0%, #141c38 78%)",
+    bg: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "VISÃO & SONHO", en: "VISION & DREAM", es: "VISIÓN Y SUEÑO" },
+    render: (L) => `
+      <div class="kicker anim d1">${L === 'pt' ? 'PONTO DE PARTIDA' : L === 'en' ? 'STARTING POINT' : 'PUNTO DE PARTIDA'}</div>
+      <h1 class="hero-title anim d2">
+        ${L === 'pt' ? 'SE VOCÊ PODE <span class="accent">SONHAR</span>,<br>VOCÊ PODE <span class="accent">FAZER</span>.' :
+          L === 'en' ? 'IF YOU CAN <span class="accent">DREAM</span> IT,<br>YOU CAN <span class="accent">DO</span> IT.' :
+          'SI PUEDES <span class="accent">SOÑARLO</span>,<br>PUEDES <span class="accent">HACERLO</span>.'}
+      </h1>
+      <p class="subtitle anim d3">
+        ${L === 'pt' ? 'Todo grande resultado nasce primeiro na clareza da mente antes de ganhar forma no mundo real.' :
+          L === 'en' ? 'Every great achievement is born first in the clarity of the mind before taking shape in the real world.' :
+          'Todo gran resultado nace primero en la claridad de la mente antes de tomar forma en el mundo real.'}
+      </p>
+    `
+  },
+  {
+    id: 3,
+    fx: "constellation",
+    fallback: "radial-gradient(circle at 50% 40%, #25489c 0%, #0f1a36 78%)",
+    bg: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "IMAGINAÇÃO", en: "IMAGINATION", es: "IMAGINACIÓN" },
+    render: (L) => `
+      <div class="editorial-quote-wrap anim d1">
+        <div class="editorial-line"></div>
+        <div class="editorial-quote-text">
+          “${L === 'pt' ? 'A imaginação é mais importante que o conhecimento.' :
+             L === 'en' ? 'Imagination is more important than knowledge.' :
+             'La imaginación es más importante que el conocimiento.'}”
+        </div>
+        <div class="editorial-author">Albert Einstein</div>
+      </div>
+    `
+  },
+  {
+    id: 4,
+    fx: "horizon",
+    fallback: "radial-gradient(circle at 50% 60%, #1a4d7a 0%, #0e1c33 80%)",
+    bg: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "HISTORIANDO", en: "STORYLINE", es: "HISTORIANDO" },
+    render: (L) => {
+      const ages = [4, 9, 12, 20, 30, 60, 70];
+      const unit = L === 'pt' ? 'anos' : L === 'en' ? 'yrs' : 'años';
+      return `
+        <div class="kicker anim d1">${L === 'pt' ? 'LINHA DO TEMPO' : L === 'en' ? 'TIMELINE' : 'LÍNEA DE TIEMPO'}</div>
+        <h2 class="slide-title anim d2">${L === 'pt' ? 'HISTORIANDO' : L === 'en' ? 'OUR JOURNEY THROUGH TIME' : 'HISTORIANDO'}</h2>
+        <p class="subtitle anim d3">
+          ${L === 'pt' ? 'Os marcos que moldam nossas escolhas, nossa visão e a forma como construímos nossa história.' :
+            L === 'en' ? 'The milestones that shape our choices, our vision, and the way we build our story.' :
+            'Los hitos que moldean nuestras elecciones, nuestra visión y la forma en que construimos nuestra historia.'}
+        </p>
+        <div class="timeline-wrapper anim d4">
+          <div class="timeline-connector"></div>
+          <div class="timeline-track">
+            ${ages.map(a => `
+              <div class="age-node">
+                <div class="age-num">${a}</div>
+                <div class="age-label">${unit}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 5,
+    fx: "sunrise",
+    fallback: "radial-gradient(circle at 50% 35%, #7c3d0c 0%, #161e36 78%)",
+    bg: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "PROPÓSITO DE VIDA", en: "LIFE PURPOSE", es: "PROPÓSITO DE VIDA" },
+    render: (L) => `
+      <div class="glass-panel anim d1">
+        <div class="quote-mark">“</div>
+        <div class="quote-text">
+          ${L === 'pt' ? 'Nenhuma apresentação de suas capacidades profissionais pode ser melhor que sua VIDA.' :
+            L === 'en' ? 'No presentation of your professional capabilities can ever be greater than your LIFE.' :
+            'Ninguna presentación de tus capacidades profesionales puede ser mejor que tu VIDA.'}
+        </div>
+        <div class="quote-author">— Dr. Shigeaki Hinohara</div>
+      </div>
+    `
+  },
+  {
+    id: 6,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 25% 40%, #37308a 0%, #101933 78%)",
+    bg: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "PROCESSO CRIATIVO", en: "CREATIVE PROCESS", es: "PROCESO CREATIVO" },
+    render: (L) => {
+      const steps = L === 'pt'
+        ? ['Inquietação', 'Preparação', 'Incubação', 'Iluminação', 'Verificação']
+        : L === 'en'
+        ? ['Restlessness', 'Preparation', 'Incubation', 'Illumination', 'Verification']
+        : ['Inquietud', 'Preparación', 'Incubación', 'Iluminación', 'Verificación'];
+      return `
+        <div class="kicker anim d1">${L === 'pt' ? 'AS 5 ETAPAS' : L === 'en' ? 'THE 5 STAGES' : 'LAS 5 ETAPAS'}</div>
+        <h2 class="slide-title anim d2">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</h2>
+        <p class="subtitle anim d3">
+          ${L === 'pt' ? 'Clique em qualquer etapa abaixo para explorar cada fase da criação com foco.' :
+            L === 'en' ? 'Click any stage below to explore each phase of focused creation.' :
+            'Haz clic en cualquier etapa para explorar cada fase de la creación con enfoque.'}
+        </p>
+        <div class="stages-grid anim d4">
+          ${steps.map((s, idx) => `
+            <div class="stage-card" onclick="goToSlide(${6 + idx})">
+              <div class="stage-step">0${idx + 1}</div>
+              <div class="stage-name">${s}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  },
+  {
+    id: 7,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 35% 35%, #852b0e 0%, #131b33 78%)",
+    bg: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "01 • INQUIETAÇÃO", en: "01 • RESTLESSNESS", es: "01 • INQUIETUD" },
+    render: (L) => `
+      <div class="phase-split-card anim d1">
+        <div class="phase-num-giant">01</div>
+        <div>
+          <div class="kicker">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</div>
+          <h2 class="slide-title">${L === 'pt' ? 'INQUIETAÇÃO' : L === 'en' ? 'RESTLESSNESS' : 'INQUIETUD'}</h2>
+          <p class="subtitle" style="margin-top:12px;">
+            ${L === 'pt' ? 'O incômodo construtivo que desperta perguntas, identifica oportunidades e tira você da zona de conforto.' :
+              L === 'en' ? 'The constructive spark that raises questions, spots opportunities, and moves you beyond the comfort zone.' :
+              'La chispa constructiva que despierta preguntas, identifica oportunidades y te saca de la zona de confort.'}
+          </p>
+          <div class="tag-pill">Dqm</div>
+          ${renderPhaseDots(0)}
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 8,
+    fx: "network",
+    fallback: "radial-gradient(circle at 65% 35%, #136d9e 0%, #0f1c33 78%)",
+    bg: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "02 • PREPARAÇÃO", en: "02 • PREPARATION", es: "02 • PREPARACIÓN" },
+    render: (L) => `
+      <div class="phase-split-card anim d1">
+        <div class="phase-num-giant">02</div>
+        <div>
+          <div class="kicker">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</div>
+          <h2 class="slide-title">${L === 'pt' ? 'PREPARAÇÃO' : L === 'en' ? 'PREPARATION' : 'PREPARACIÓN'}</h2>
+          <p class="subtitle" style="margin-top:12px;">
+            ${L === 'pt' ? 'Pesquisa, coleta de repertório, imersão no problema e organização dos insumos essenciais para criar.' :
+              L === 'en' ? 'Research, gathering insights, deep immersion into the challenge, and structuring the raw material to create.' :
+              'Investigación, recolección de repertorio, inmersión en el problema y organización de insumos para crear.'}
+          </p>
+          ${renderPhaseDots(1)}
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 9,
+    fx: "constellation",
+    fallback: "radial-gradient(circle at 50% 30%, #5220a8 0%, #111936 78%)",
+    bg: "https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "03 • INCUBAÇÃO", en: "03 • INCUBATION", es: "03 • INCUBACIÓN" },
+    render: (L) => `
+      <div class="phase-split-card anim d1">
+        <div class="phase-num-giant">03</div>
+        <div>
+          <div class="kicker">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</div>
+          <h2 class="slide-title">${L === 'pt' ? 'INCUBAÇÃO' : L === 'en' ? 'INCUBATION' : 'INCUBACIÓN'}</h2>
+          <p class="subtitle" style="margin-top:12px;">
+            ${L === 'pt' ? 'O amadurecimento silencioso em que a mente conecta ideias aparentemente distantes nos bastidores.' :
+              L === 'en' ? 'The quiet maturation where the mind connects seemingly distant ideas behind the scenes.' :
+              'La maduración silenciosa en la que la mente conecta ideas aparentemente distantes entre bastidores.'}
+          </p>
+          ${renderPhaseDots(2)}
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 10,
+    fx: "sunrise",
+    fallback: "radial-gradient(circle at 50% 45%, #8a3808 0%, #151e36 78%)",
+    bg: "https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "04 • ILUMINAÇÃO", en: "04 • ILLUMINATION", es: "04 • ILUMINACIÓN" },
+    render: (L) => `
+      <div class="phase-split-card anim d1">
+        <div class="phase-num-giant">04</div>
+        <div>
+          <div class="kicker">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</div>
+          <h2 class="slide-title">${L === 'pt' ? 'ILUMINAÇÃO' : L === 'en' ? 'ILLUMINATION' : 'ILUMINACIÓN'}</h2>
+          <p class="subtitle" style="margin-top:12px;">
+            ${L === 'pt' ? 'O instante de clareza — o “Eureca!” — em que a solução ganha contorno nítido e direção.' :
+              L === 'en' ? 'The breakthrough moment of clarity — the “Eureka!” — where the solution takes sharp shape and direction.' :
+              'El instante de claridad — el “¡Eureka!” — en el que la solución cobra forma nítida y dirección.'}
+          </p>
+          ${renderPhaseDots(3)}
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 11,
+    fx: "horizon",
+    fallback: "radial-gradient(circle at 40% 50%, #0e7a5d 0%, #0e1e33 78%)",
+    bg: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "05 • VERIFICAÇÃO", en: "05 • VERIFICATION", es: "05 • VERIFICACIÓN" },
+    render: (L) => `
+      <div class="phase-split-card anim d1">
+        <div class="phase-num-giant">05</div>
+        <div>
+          <div class="kicker">${L === 'pt' ? 'PROCESSO CRIATIVO' : L === 'en' ? 'CREATIVE PROCESS' : 'PROCESO CREATIVO'}</div>
+          <h2 class="slide-title">${L === 'pt' ? 'VERIFICAÇÃO' : L === 'en' ? 'VERIFICATION' : 'VERIFICACIÓN'}</h2>
+          <p class="subtitle" style="margin-top:12px;">
+            ${L === 'pt' ? 'Validar, testar na prática, ajustar a rota e transformar a ideia iluminada em resultado concreto.' :
+              L === 'en' ? 'Validate, test in practice, refine the course, and turn the illuminated idea into concrete results.' :
+              'Validar, probar en la práctica, ajustar el rumbo y transformar la idea iluminada en resultado concreto.'}
+          </p>
+          ${renderPhaseDots(4)}
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 12,
+    fx: "network",
+    fallback: "radial-gradient(circle at 50% 40%, #37308a 0%, #101933 78%)",
+    bg: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "CUBO DE ESTÍMULOS", en: "STIMULUS CUBE", es: "CUBO DE ESTÍMULOS" },
+    render: (L) => `
+      <div class="kicker anim d1">${L === 'pt' ? 'MATRIZ CRIATIVA' : L === 'en' ? 'CREATIVE MATRIX' : 'MATRIZ CREATIVA'}</div>
+      <h2 class="slide-title anim d2">${L === 'pt' ? 'CUBO DE ESTÍMULOS' : L === 'en' ? 'STIMULUS CUBE' : 'CUBO DE ESTÍMULOS'}</h2>
+      <div class="cube-grid anim d3">
+        <div class="cube-face">
+          <div class="cube-axis-tag">EIXO 01</div>
+          <h3>${L === 'pt' ? 'Sentimentos' : L === 'en' ? 'Feelings' : 'Sentimientos'}</h3>
+          <p>${L === 'pt' ? 'A energia emocional que conecta propósito, empatia e engajamento humano.' :
+               L === 'en' ? 'The emotional energy connecting purpose, empathy, and human engagement.' :
+               'La energía emocional que conecta propósito, empatía y compromiso humano.'}</p>
+        </div>
+        <div class="cube-face">
+          <div class="cube-axis-tag">EIXO 02</div>
+          <h3>${L === 'pt' ? 'Palcos Operacionais' : L === 'en' ? 'Operational Stages' : 'Escenarios Operativos'}</h3>
+          <p>${L === 'pt' ? 'Os ambientes reais e digitais onde a estratégia ganha vida e execução.' :
+               L === 'en' ? 'The physical and digital arenas where strategy comes alive in execution.' :
+               'Los entornos reales y digitales donde la estrategia cobra vida y ejecución.'}</p>
+        </div>
+        <div class="cube-face">
+          <div class="cube-axis-tag">EIXO 03</div>
+          <h3>5W2H</h3>
+          <p>${L === 'pt' ? 'O quê, por quê, quem, onde, quando, como e quanto — precisão total para agir.' :
+               L === 'en' ? 'What, why, who, where, when, how, and how much — total precision for action.' :
+               'Qué, por qué, quién, dónde, cuándo, cómo y cuánto — precisión total para actuar.'}</p>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 13,
+    fx: "horizon",
+    fallback: "radial-gradient(circle at 50% 50%, #115e7a 0%, #0e1c33 78%)",
+    bg: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "METODOLOGIA SCRIPT", en: "SCRIPT METHODOLOGY", es: "METODOLOGÍA SCRIPT" },
+    render: (L) => {
+      const items = [
+        { letter: 'S', label: { pt: 'Suporte', en: 'Support', es: 'Soporte' }, target: 13 },
+        { letter: 'C', label: { pt: 'Cliente', en: 'Client', es: 'Cliente' }, target: 14 },
+        { letter: 'R', label: { pt: 'Recursos', en: 'Resources', es: 'Recursos' }, target: 15 },
+        { letter: 'I', label: { pt: 'Investigação', en: 'Investigation', es: 'Investigación' }, target: 16 },
+        { letter: 'P', label: { pt: 'Plano', en: 'Plan', es: 'Plan' }, target: 17 },
+        { letter: 'T', label: { pt: 'Time', en: 'Team', es: 'Equipo' }, target: 18 }
+      ];
+      return `
+        <div class="kicker anim d1">${L === 'pt' ? 'ROTEIRO ESTRATÉGICO' : L === 'en' ? 'STRATEGIC ROADMAP' : 'HOJA DE RUTA ESTRATÉGICA'}</div>
+        <h1 class="hero-title anim d2">SCRIPT</h1>
+        <p class="subtitle anim d3">
+          ${L === 'pt' ? 'Clique em uma letra na sequência S • C • R • I • P • T para abrir cada pilar individualmente.' :
+            L === 'en' ? 'Click any letter in the S • C • R • I • P • T sequence to focus on each pillar individually.' :
+            'Haz clic en una letra en la secuencia S • C • R • I • P • T para ver cada pilar individualmente.'}
+        </p>
+        <div class="script-row anim d4">
+          ${items.map(it => `
+            <div class="script-tile" onclick="goToSlide(${it.target})">
+              <div class="script-letter">${it.letter}</div>
+              <div class="script-word">${it.label[L]}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  },
+  {
+    id: 14,
+    fx: "network",
+    fallback: "radial-gradient(circle at 35% 40%, #6814a8 0%, #121a36 78%)",
+    bg: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • S DE SUPORTE", en: "SCRIPT • S FOR SUPPORT", es: "SCRIPT • S DE SOPORTE" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(0, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#a855f7,#6366f1); color:#fff;">S</div>
+          <div>
+            <div class="kicker">SCRIPT • 01 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'S de SUPORTE' : L === 'en' ? 'S for SUPPORT' : 'S de SOPORTE'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Apoiadores e parceiros-chave que fortalecem, sustentam e ampliam o alcance do projeto.' :
+                L === 'en' ? 'Supporters and key partners who strengthen, sustain, and expand the reach of your project.' :
+                'Aliados y socios clave que fortalecen, sostienen y amplían el alcance del proyecto.'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 15,
+    fx: "network",
+    fallback: "radial-gradient(circle at 65% 40%, #1472a6 0%, #0f1c33 78%)",
+    bg: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • C DE CLIENTE", en: "SCRIPT • C FOR CLIENT", es: "SCRIPT • C DE CLIENTE" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(1, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#00e5ff,#2563eb); color:#050811;">C</div>
+          <div>
+            <div class="kicker">SCRIPT • 02 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'C de CLIENTE' : L === 'en' ? 'C for CLIENT' : 'C de CLIENTE'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Gerar Valor real, identificar Canais estratégicos e construir uma Comunicação clara e assertiva.' :
+                L === 'en' ? 'Deliver real Value, identify strategic Channels, and establish clear, assertive Communication.' :
+                'Generar Valor real, identificar Canales estratégicos y construir una Comunicación clara y asertiva.'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 16,
+    fx: "horizon",
+    fallback: "radial-gradient(circle at 40% 50%, #244799 0%, #0f1a36 78%)",
+    bg: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • R DE RECURSOS", en: "SCRIPT • R FOR RESOURCES", es: "SCRIPT • R DE RECURSOS" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(2, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8); color:#fff;">R</div>
+          <div>
+            <div class="kicker">SCRIPT • 03 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'R de RECURSOS' : L === 'en' ? 'R for RESOURCES' : 'R de RECURSOS'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Infraestrutura, fornecedores, fontes de captação e destinos inteligentes de aplicação.' :
+                L === 'en' ? 'Infrastructure, suppliers, funding sources, and smart allocation destinations.' :
+                'Infraestructura, proveedores, fuentes de captación y destinos inteligentes de aplicación.'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 17,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 55% 40%, #872c0e 0%, #141c33 78%)",
+    bg: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • I DE INVESTIGAÇÃO", en: "SCRIPT • I FOR INVESTIGATION", es: "SCRIPT • I DE INVESTIGACIÓN" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(3, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#ff9400,#ea580c); color:#050811;">I</div>
+          <div>
+            <div class="kicker">SCRIPT • 04 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'I de INVESTIGAÇÃO' : L === 'en' ? 'I for INVESTIGATION' : 'I de INVESTIGACIÓN'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Diagnóstico estratégico completo: Forças, Oportunidades, Fraquezas e Ameaças (Matriz SWOT).' :
+                L === 'en' ? 'Complete strategic diagnosis: Strengths, Opportunities, Weaknesses, and Threats (SWOT Matrix).' :
+                'Diagnóstico estratégico completo: Fortalezas, Oportunidades, Debilidades y Amenazas (Matriz FODA).'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 18,
+    fx: "horizon",
+    fallback: "radial-gradient(circle at 45% 40%, #0d785b 0%, #0e1e33 78%)",
+    bg: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • P DE PLANO", en: "SCRIPT • P FOR PLAN", es: "SCRIPT • P DE PLAN" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(4, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#10b981,#059669); color:#050811;">P</div>
+          <div>
+            <div class="kicker">SCRIPT • 05 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'P de PLANO' : L === 'en' ? 'P for PLAN' : 'P de PLAN'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Quem, quando, onde, como, o quê, por quê e pontos de controle bem definidos (5W2H).' :
+                L === 'en' ? 'Who, when, where, how, what, why, and well-defined control checkpoints (5W2H).' :
+                'Quién, cuándo, dónde, cómo, qué, por qué y puntos de control bien definidos (5W2H).'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 19,
+    fx: "network",
+    fallback: "radial-gradient(circle at 50% 45%, #1472a6 0%, #0f1c33 78%)",
+    bg: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "SCRIPT • T DE TIME", en: "SCRIPT • T FOR TEAM", es: "SCRIPT • T DE EQUIPO" },
+    render: (L) => `
+      <div class="script-stage-wrap">
+        ${renderScriptPills(5, L)}
+        <div class="script-focus-card anim d2">
+          <div class="script-big-badge" style="background:linear-gradient(135deg,#38bdf8,#0284c7); color:#050811;">T</div>
+          <div>
+            <div class="kicker">SCRIPT • 06 / 06</div>
+            <h2 class="slide-title">${L === 'pt' ? 'T de TIME' : L === 'en' ? 'T for TEAM' : 'T de EQUIPO'}</h2>
+            <p class="subtitle" style="margin-top:12px;">
+              ${L === 'pt' ? 'Construa uma visão autêntica de parceria, engajamento e propósito compartilhado.' :
+                L === 'en' ? 'Build an authentic vision of partnership, engagement, and shared purpose.' :
+                'Construye una visión auténtica de alianza, compromiso y propósito compartido.'}
+            </p>
+            <button class="back-script-btn" onclick="goToSlide(12)">← ${L === 'pt' ? 'Voltar ao SCRIPT' : L === 'en' ? 'Back to SCRIPT' : 'Volver a SCRIPT'}</button>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 20,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 50% 40%, #334a6e 0%, #111b33 78%)",
+    bg: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "A ESSÊNCIA DO FOCO", en: "THE ESSENCE OF FOCUS", es: "LA ESENCIA DEL ENFOQUE" },
+    render: (L) => `
+      <div class="editorial-quote-wrap anim d1">
+        <div class="editorial-line"></div>
+        <div class="editorial-quote-text">
+          “${L === 'pt' ? 'Foco significa dizer NÃO a centenas de boas ideias.' :
+             L === 'en' ? 'Focus means saying NO to hundreds of good ideas.' :
+             'Enfoque significa decir NO a cientos de buenas ideas.'}”
+        </div>
+        <div class="editorial-author">Steve Jobs</div>
+      </div>
+    `
+  },
+  {
+    id: 21,
+    fx: "constellation",
+    fallback: "radial-gradient(circle at 50% 40%, #37308a 0%, #101933 78%)",
+    bg: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "POR QUE PRECISAMOS DE FOCO?", en: "WHY DO WE NEED FOCUS?", es: "¿POR QUÉ NECESITAMOS ENFOQUE?" },
+    render: (L) => `
+      <div class="kicker anim d1">${L === 'pt' ? 'ESCOLHA & ENERGIA' : L === 'en' ? 'CHOICE & ENERGY' : 'ELECCIÓN Y ENERGÍA'}</div>
+      <h2 class="slide-title anim d2">
+        ${L === 'pt' ? 'Precisamos de foco porque somos seres com <span style="color:var(--brand-orange);">infinitas possibilidades</span> de escolha e <span style="color:#38bdf8;">finita capacidade</span> de realização.' :
+          L === 'en' ? 'We need focus because we are beings with <span style="color:var(--brand-orange);">infinite possibilities</span> of choice and <span style="color:#38bdf8;">finite capacity</span> for execution.' :
+          'Necesitamos enfoque porque somos seres con <span style="color:var(--brand-orange);">infinitas posibilidades</span> de elección y <span style="color:#38bdf8;">finita capacidad</span> de realización.'}
+      </h2>
+    `
+  },
+  {
+    id: 22,
+    fx: "sunrise",
+    fallback: "radial-gradient(circle at 50% 40%, #2852bd 0%, #101b38 78%)",
+    bg: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "LIBERDADE DE ATITUDE", en: "FREEDOM OF ATTITUDE", es: "LIBERTAD DE ACTITUD" },
+    render: (L) => `
+      <div class="glass-panel anim d1">
+        <div class="quote-mark">“</div>
+        <div class="quote-text" style="font-size:clamp(1.2rem,2.3vw,1.9rem);">
+          ${L === 'pt' ? 'Tudo pode ser tirado do homem, menos uma coisa: a última das liberdades humanas — escolher sua atitude em qualquer circunstância.' :
+            L === 'en' ? 'Everything can be taken from a man but one thing: the last of the human freedoms — to choose one’s attitude in any given set of circumstances.' :
+            'Todo puede ser arrebatado al hombre, menos una cosa: la última de las libertades humanas — elegir su actitud en cualquier circunstancia.'}
+        </div>
+        <div class="quote-author">— Viktor Frankl</div>
+      </div>
+    `
+  },
+  {
+    id: 23,
+    fx: "sunrise",
+    fallback: "radial-gradient(circle at 50% 35%, #7c3d0c 0%, #161e36 78%)",
+    bg: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "PILARES DO FOCO", en: "PILLARS OF FOCUS", es: "PILARES DEL ENFOQUE" },
+    render: (L) => {
+      const pillars = [
+        {
+          n: '01',
+          t: { pt: 'Ambiente', en: 'Environment', es: 'Ambiente' },
+          d: { pt: 'O espaço físico, digital e relacional preparado para favorecer a concentração.',
+               en: 'The physical, digital, and relational space shaped to nurture deep concentration.',
+               es: 'El espacio físico, digital y relacional preparado para favorecer la concentración.' }
+        },
+        {
+          n: '02',
+          t: { pt: 'Lémtitude', en: 'Lémtitude', es: 'Lémtitude' },
+          d: { pt: 'Atitude elevada com amplitude de visão para enxergar além do imediato.',
+               en: 'Elevated attitude with altitude of vision to see beyond the immediate.',
+               es: 'Actitud elevada con amplitud de visión para mirar más allá de lo inmediato.' }
+        },
+        {
+          n: '03',
+          t: { pt: 'Informação Mobilizadora', en: 'Mobilizing Information', es: 'Información Movilizadora' },
+          d: { pt: 'Dados e conhecimento que geram clareza e impulsionam ação imediata.',
+               en: 'Insights and knowledge that create clarity and spark immediate action.',
+               es: 'Datos y conocimiento que generan claridad e impulsan acción inmediata.' }
+        },
+        {
+          n: '04',
+          t: { pt: 'Visão de Futuro', en: 'Vision of the Future', es: 'Visión de Futuro' },
+          d: { pt: 'O destino nítido que orienta as prioridades do presente.',
+               en: 'The clear destination that guides today’s priorities.',
+               es: 'El destino nítido que orienta las prioridades del presente.' }
+        }
+      ];
+      return `
+        <div class="kicker anim d1">${L === 'pt' ? 'SUSTENTAÇÃO' : L === 'en' ? 'FOUNDATION' : 'SUSTENTACIÓN'}</div>
+        <h2 class="slide-title anim d2">${L === 'pt' ? 'PILARES DO FOCO' : L === 'en' ? 'PILLARS OF FOCUS' : 'PILARES DEL ENFOQUE'}</h2>
+        <div class="pillars-grid anim d3">
+          ${pillars.map(p => `
+            <div class="pillar-box">
+              <div class="pillar-num">${p.n}</div>
+              <div>
+                <h3>${p.t[L]}</h3>
+                <p>${p.d[L]}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  },
+  {
+    id: 24,
+    fx: "sparks",
+    fallback: "radial-gradient(circle at 50% 45%, #872c0e 0%, #141c33 78%)",
+    bg: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "RAZÃO • EMOÇÃO • DECISÃO", en: "REASON • EMOTION • DECISION", es: "RAZÓN • EMOCIÓN • DECISIÓN" },
+    render: (L) => `
+      <div class="kicker anim d1">${L === 'pt' ? 'SÍNTESE DA AÇÃO' : L === 'en' ? 'ACTION SYNTHESIS' : 'SÍNTESIS DE LA ACCIÓN'}</div>
+      <h2 class="slide-title anim d2">${L === 'pt' ? 'O EQUILÍBRIO QUE MOVE' : L === 'en' ? 'THE BALANCE THAT MOVES' : 'EL EQUILIBRIO QUE MUEVE'}</h2>
+      <div class="equation-row anim d3">
+        <div class="eq-card">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:1.7rem; font-weight:800; color:#38bdf8;">
+            ${L === 'pt' ? 'RAZÃO' : L === 'en' ? 'REASON' : 'RAZÓN'}
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">
+            ${L === 'pt' ? 'Clareza & Lógica' : L === 'en' ? 'Clarity & Logic' : 'Claridad y Lógica'}
+          </div>
+        </div>
+        <div class="eq-op">+</div>
+        <div class="eq-card">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:1.7rem; font-weight:800; color:#f472b6;">
+            ${L === 'pt' ? 'EMOÇÃO' : L === 'en' ? 'EMOTION' : 'EMOCIÓN'}
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">
+            ${L === 'pt' ? 'Energia & Sentido' : L === 'en' ? 'Energy & Meaning' : 'Energía y Sentido'}
+          </div>
+        </div>
+        <div class="eq-op">=</div>
+        <div class="eq-card result">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:1.9rem; font-weight:800; color:var(--brand-orange);">
+            ${L === 'pt' ? 'DECISÃO' : L === 'en' ? 'DECISION' : 'DECISIÓN'}
+          </div>
+          <div style="font-size:0.85rem; color:#fff; margin-top:6px;">
+            ${L === 'pt' ? 'Foco em Movimento' : L === 'en' ? 'Focus in Motion' : 'Enfoque en Movimiento'}
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 25,
+    fx: "network",
+    fallback: "radial-gradient(circle at 50% 35%, #2f4b78 0%, #101b33 78%)",
+    bg: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=85",
+    topic: { pt: "MEU SEGREDO & OBRIGADO", en: "MY SECRET & THANK YOU", es: "MI SECRETO Y GRACIAS" },
+    render: (L) => `
+      <div class="kicker anim d1">${L === 'pt' ? 'MEU SEGREDO É:' : L === 'en' ? 'MY SECRET IS:' : 'MI SECRETO ES:'}</div>
+      <h2 class="slide-title anim d2" style="margin-bottom:24px;">
+        ${L === 'pt' ? 'FOCAR ENQUANTO <span style="color:var(--brand-orange);">VIVO</span> E VIVER ENQUANTO <span style="color:var(--brand-orange);">FOCO</span>.' :
+          L === 'en' ? 'FOCUS WHILE I <span style="color:var(--brand-orange);">LIVE</span> AND LIVE WHILE I <span style="color:var(--brand-orange);">FOCUS</span>.' :
+          'ENFOCAR MIENTRAS <span style="color:var(--brand-orange);">VIVO</span> Y VIVIR MIENTRAS <span style="color:var(--brand-orange);">ENFOCO</span>.'}
+      </h2>
+      <div class="closing-wrap anim d3">
+        <div class="closing-info">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div class="brand-logo-icon">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+            </div>
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:800; letter-spacing:0.1em; font-size:1.1rem;">CRIA<span style="color:var(--brand-orange);">FOCO</span></span>
+          </div>
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,3.6vw,2.8rem); font-weight:800; color:#fff; line-height:1.1;">
+            ${L === 'pt' ? 'OBRIGADO!' : L === 'en' ? 'THANK YOU!' : '¡GRACIAS!'}
+          </h3>
+          <p style="font-size:1.1rem; font-weight:600; color:#f1f5f9; margin-top:8px;">Isaías Eufrosino Rodrigues</p>
+          <p style="font-size:0.92rem; color:var(--text-muted); margin-top:6px;">
+            ${L === 'pt' ? 'Aponte a câmera do celular para o QR Code ao lado e conecte-se no LinkedIn.' :
+              L === 'en' ? 'Point your phone camera at the QR Code to connect on LinkedIn.' :
+              'Apunta la cámara de tu teléfono al código QR para conectar en LinkedIn.'}
+          </p>
+          <a class="linkedin-link-btn" href="${LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+        <div class="qr-box">
+          <div id="qrcode-target"></div>
+          <div class="qr-caption">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#0a66c2"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+            LINKEDIN • ISAÍAS
+          </div>
+        </div>
+      </div>
+    `
+  }
+];
+
+let currentSlide = 0;
+let currentLang = 'pt';
+let activeBgBuffer = 'a';
+let currentFxMode = 'network';
+let activeVideoSlideId = null;
+
+SLIDES_DATA.forEach(s => {
+  const img = new Image();
+  img.src = s.bg;
+});
+
+function setSceneBackground(slideObj) {
+  const nextBuf = activeBgBuffer === 'a' ? 'b' : 'a';
+  const nextEl = document.getElementById('bg-' + nextBuf);
+  const currEl = document.getElementById('bg-' + activeBgBuffer);
+  const vidEl = document.getElementById('bg-video');
+
+  nextEl.style.backgroundImage = `url('${slideObj.bg}'), ${slideObj.fallback}`;
+  nextEl.classList.remove('active');
+  void nextEl.offsetWidth;
+  nextEl.classList.add('active');
+  currEl.classList.remove('active');
+  activeBgBuffer = nextBuf;
+
+  /* Alternating Video Logic: 1 sim, 1 não (Slides ímpares 1..23; Slide 25 normal sem vídeo) */
+  if (VIDEO_SLIDES.has(slideObj.id)) {
+    const expectedSrc = `${slideObj.id}.mp4`;
+    if (activeVideoSlideId !== slideObj.id) {
+      activeVideoSlideId = slideObj.id;
+      vidEl.classList.remove('active');
+      vidEl.src = expectedSrc;
+      vidEl.load();
+      vidEl.onloadeddata = () => {
+        if (activeVideoSlideId === slideObj.id) {
+          vidEl.play().catch(() => {});
+          vidEl.classList.add('active');
+        }
+      };
+      vidEl.onerror = () => {
+        /* Fallback silencioso para a imagem animada caso o .mp4 ainda não esteja na pasta */
+        vidEl.classList.remove('active');
+      };
+    }
+  } else {
+    activeVideoSlideId = null;
+    vidEl.classList.remove('active');
+    setTimeout(() => {
+      if (activeVideoSlideId === null) {
+        vidEl.pause();
+        vidEl.removeAttribute('src');
+      }
+    }, 950);
+  }
+
+  const wm = document.getElementById('lupa-watermark');
+  if (wm) {
+    const angle = (currentSlide % 4) * 6 - 9;
+    const scale = 0.96 + (currentSlide % 3) * 0.04;
+    wm.style.transform = `rotate(${angle}deg) scale(${scale})`;
+  }
+}
+
+function renderAllSlides() {
+  const deck = document.getElementById('deck');
+  deck.innerHTML = SLIDES_DATA.map((s, idx) => `
+    <section class="slide ${idx === currentSlide ? 'active' : ''}" data-index="${idx}">
+      ${s.render(currentLang)}
+    </section>
+  `).join('');
+
+  const qrEl = document.getElementById('qrcode-target');
+  if (qrEl && typeof QRCode !== 'undefined') {
+    qrEl.innerHTML = '';
+    new QRCode(qrEl, {
+      text: LINKEDIN_URL,
+      width: 156,
+      height: 156,
+      colorDark: "#060913",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  }
+
+  renderOverview();
+  updateChrome();
+}
+
+function updateChrome() {
+  const total = SLIDES_DATA.length;
+  const s = SLIDES_DATA[currentSlide];
+  const numStr = String(currentSlide + 1).padStart(2, '0');
+  const totStr = String(total).padStart(2, '0');
+
+  document.getElementById('footer-topic').textContent = `${numStr} • ${s.topic[currentLang]}`;
+  document.getElementById('footer-counter').textContent = `${numStr} / ${totStr}`;
+  document.getElementById('progress-fill').style.width = `${((currentSlide + 1) / total) * 100}%`;
+
+  currentFxMode = s.fx;
+  setSceneBackground(s);
+}
+
+function goToSlide(index) {
+  if (index < 0) index = 0;
+  if (index >= SLIDES_DATA.length) index = SLIDES_DATA.length - 1;
+  currentSlide = index;
+
+  document.querySelectorAll('.slide').forEach((el, idx) => {
+    el.classList.toggle('active', idx === currentSlide);
+  });
+
+  updateChrome();
+  renderOverview();
+}
+
+function nextSlide() {
+  if (currentSlide < SLIDES_DATA.length - 1) goToSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+  if (currentSlide > 0) goToSlide(currentSlide - 1);
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  renderAllSlides();
+}
+
+function renderOverview() {
+  const grid = document.getElementById('overview-grid');
+  grid.innerHTML = SLIDES_DATA.map((s, idx) => `
+    <div class="ov-item ${idx === currentSlide ? 'current' : ''}" onclick="goToSlide(${idx}); toggleOverview();">
+      <div class="ov-num">
+        <span>SLIDE ${String(idx + 1).padStart(2, '0')}</span>
+        ${VIDEO_SLIDES.has(s.id) ? `<span class="ov-badge">${s.id}.mp4</span>` : ''}
+      </div>
+      <div class="ov-title">${s.topic[currentLang]}</div>
+    </div>
+  `).join('');
+}
+
+function toggleOverview() {
+  document.getElementById('overview-modal').classList.toggle('open');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    nextSlide();
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    prevSlide();
+  } else if (e.key.toLowerCase() === 'f') {
+    toggleFullscreen();
+  } else if (e.key.toLowerCase() === 'g') {
+    toggleOverview();
+  } else if (e.key === 'Escape') {
+    document.getElementById('overview-modal').classList.remove('open');
+  }
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 48) {
+    if (dx < 0) nextSlide();
+    else prevSlide();
+  }
+}, { passive: true });
+
+/* DYNAMIC PARTICLE & LIGHT ATMOSPHERE ENGINE */
+const canvas = document.getElementById('fx-canvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+const particles = [];
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 65; i++) {
+  particles.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.7,
+    vy: (Math.random() - 0.5) * 0.7,
+    r: Math.random() * 2.2 + 0.8,
+    gold: Math.random() > 0.45
+  });
+}
+
+let tick = 0;
+function animateFx() {
+  tick += 0.015;
+  ctx.clearRect(0, 0, W, H);
+
+  if (currentFxMode === 'horizon') {
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+    ctx.lineWidth = 1;
+    const horizonY = H * 0.56;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + i * 35, horizonY);
+      ctx.lineTo(W / 2 + i * 240, H);
+      ctx.stroke();
+    }
+    for (let j = 1; j <= 8; j++) {
+      const progress = ((j + (tick * 0.6) % 1) / 8);
+      const y = horizonY + Math.pow(progress, 1.8) * (H - horizonY);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+  }
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    if (currentFxMode === 'sparks' || currentFxMode === 'sunrise') {
+      p.y -= 0.65;
+      p.x += Math.sin(tick + i) * 0.35;
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+    } else {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.gold ? 'rgba(255, 168, 38, 0.80)' : 'rgba(56, 189, 248, 0.72)';
+    ctx.fill();
+
+    if (currentFxMode === 'network' || currentFxMode === 'constellation') {
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 135) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(255, 168, 38, ${(1 - dist / 135) * 0.26})`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  requestAnimationFrame(animateFx);
+}
+
+renderAllSlides();
+animateFx();
+</script>
+</body>
+</html>
